@@ -28,5 +28,5 @@ public class QuestionOption {
     private Boolean isCorrect = false;
     
     @Column(nullable = false)
-    private Integer orderIndex;  // ترتیب نمایش گزینه
+    private Integer orderIndex;  //
 }

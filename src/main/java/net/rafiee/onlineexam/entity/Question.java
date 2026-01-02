@@ -40,8 +40,7 @@ public abstract class Question {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String questionText;  // صورت سوال
 
-    // Note: type is automatically managed by @DiscriminatorColumn
-    // No need for explicit field when using Single Table Inheritance
+
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
@@ -50,15 +49,12 @@ public abstract class Question {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    // رابطه با ExamQuestion (سوالات در آزمون‌ها)
+
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ExamQuestion> examQuestions = new ArrayList<>();
 
-    /**
-     * Returns the question type based on the discriminator value
-     * This is automatically determined by Hibernate based on the actual class type
-     */
+
     public QuestionType getType() {
         if (this instanceof MultipleChoiceQuestion) {
             return QuestionType.MULTIPLE_CHOICE;

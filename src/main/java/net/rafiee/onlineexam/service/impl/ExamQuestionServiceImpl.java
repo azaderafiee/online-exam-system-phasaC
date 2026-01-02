@@ -35,46 +35,37 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
     public ExamQuestionResponseDTO addQuestionToExam(Long examId, AddQuestionToExamDTO dto, String username) {
         log.info("Adding question {} to exam {} by instructor {}", dto.getQuestionId(), examId, username);
 
-        // بررسی آزمون
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new ResourceNotFoundException("آزمون یافت نشد"));
 
-        // بررسی استاد
         User instructor = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("استاد یافت نشد"));
 
         validateInstructorAccess(exam, instructor);
 
-        // بررسی سوال
         Question question = questionRepository.findById(dto.getQuestionId())
                 .orElseThrow(() -> new ResourceNotFoundException("سوال یافت نشد"));
 
-        // بررسی: سوال باید از همان دوره باشد
         if (!question.getCourse().getId().equals(exam.getCourse().getId())) {
             throw new BadRequestException("سوال باید از همان دوره آزمون باشد");
         }
 
-        // بررسی: سوال تکراری نباشد
         boolean exists = examQuestionRepository.existsByExamIdAndQuestionId(examId, dto.getQuestionId());
         if (exists) {
             throw new BadRequestException("این سوال قبلاً به آزمون اضافه شده است");
         }
 
-        // بررسی نمره
         if (dto.getScore() == null || dto.getScore() < 0) {
             throw new BadRequestException("نمره سوال نامعتبر است");
         }
 
-        // تعیین orderNumber
         Integer orderNumber = dto.getOrderNumber();
         if (orderNumber == null) {
-            // آخرین ترتیب
             orderNumber = examQuestionRepository.findMaxOrderNumberByExamId(examId)
                     .map(max -> max + 1)
                     .orElse(0);
         }
 
-        // ایجاد ExamQuestion
         ExamQuestion examQuestion = ExamQuestion.builder()
                 .exam(exam)
                 .question(question)
@@ -100,7 +91,6 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
                 results.add(result);
             } catch (Exception e) {
                 log.warn("Failed to add question {} to exam: {}", questionDto.getQuestionId(), e.getMessage());
-                // ادامه با سوالات بعدی
             }
         }
 
@@ -155,22 +145,18 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
     public ExamQuestionResponseDTO updateQuestionScore(Long examId, Long questionId, UpdateQuestionScoreDTO dto, String username) {
         log.info("Updating score for question {} in exam {} by instructor {}", questionId, examId, username);
 
-        // بررسی آزمون
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new ResourceNotFoundException("آزمون یافت نشد"));
 
-        // بررسی استاد
         User instructor = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("استاد یافت نشد"));
 
         validateInstructorAccess(exam, instructor);
 
-        // بررسی نمره
         if (dto.getScore() == null || dto.getScore() < 0) {
             throw new BadRequestException("نمره نامعتبر است");
         }
 
-        // پیدا کردن ExamQuestion
         ExamQuestion examQuestion = examQuestionRepository.findByExamIdAndQuestionId(examId, questionId)
                 .orElseThrow(() -> new ResourceNotFoundException("سوال در این آزمون یافت نشد"));
 
@@ -185,17 +171,15 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
     public void removeQuestionFromExam(Long examId, Long questionId, String username) {
         log.info("Removing question {} from exam {} by instructor {}", questionId, examId, username);
 
-        // بررسی آزمون
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new ResourceNotFoundException("آزمون یافت نشد"));
 
-        // بررسی استاد
         User instructor = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("استاد یافت نشد"));
 
         validateInstructorAccess(exam, instructor);
 
-        // پیدا کردن و حذف
+
         ExamQuestion examQuestion = examQuestionRepository.findByExamIdAndQuestionId(examId, questionId)
                 .orElseThrow(() -> new ResourceNotFoundException("سوال در این آزمون یافت نشد"));
 
@@ -207,17 +191,17 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
     public void reorderQuestions(Long examId, List<Long> questionIds, String username) {
         log.info("Reordering {} questions in exam {} by instructor {}", questionIds.size(), examId, username);
 
-        // بررسی آزمون
+
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new ResourceNotFoundException("آزمون یافت نشد"));
 
-        // بررسی استاد
+
         User instructor = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("استاد یافت نشد"));
 
         validateInstructorAccess(exam, instructor);
 
-        // به‌روزرسانی ترتیب
+
         for (int i = 0; i < questionIds.size(); i++) {
             Long questionId = questionIds.get(i);
             int finalI = i;

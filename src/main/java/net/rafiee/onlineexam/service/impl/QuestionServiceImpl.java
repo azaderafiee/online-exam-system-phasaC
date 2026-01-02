@@ -201,12 +201,12 @@ public class QuestionServiceImpl implements QuestionService {
         MultipleChoiceQuestion question = multipleChoiceQuestionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("سوال یافت نشد"));
 
-        // بررسی مالکیت
+
         if (!question.getCreatedBy().getUsername().equals(username)) {
             throw new UnauthorizedException("شما مجاز به ویرایش این سوال نیستید");
         }
 
-        // Validation گزینه صحیح
+
         long correctOptionsCount = dto.getOptions().stream()
                 .filter(QuestionOptionDTO::getIsCorrect)
                 .count();
@@ -215,14 +215,12 @@ public class QuestionServiceImpl implements QuestionService {
             throw new BadRequestException("دقیقاً یک گزینه باید صحیح باشد");
         }
 
-        // به‌روزرسانی فیلدها
+
         question.setTitle(dto.getTitle());
         question.setQuestionText(dto.getQuestionText());
 
-        // حذف گزینه‌های قدیمی
         question.getOptions().clear();
 
-        // اضافه کردن گزینه‌های جدید
         for (int i = 0; i < dto.getOptions().size(); i++) {
             QuestionOptionDTO optionDTO = dto.getOptions().get(i);
             QuestionOption option = QuestionOption.builder()
@@ -247,12 +245,10 @@ public class QuestionServiceImpl implements QuestionService {
         DescriptiveQuestion question = descriptiveQuestionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("سوال یافت نشد"));
 
-        // بررسی مالکیت
         if (!question.getCreatedBy().getUsername().equals(username)) {
             throw new UnauthorizedException("شما مجاز به ویرایش این سوال نیستید");
         }
 
-        // به‌روزرسانی
         question.setTitle(dto.getTitle());
         question.setQuestionText(dto.getQuestionText());
         question.setSampleAnswer(dto.getSampleAnswer());
@@ -271,12 +267,10 @@ public class QuestionServiceImpl implements QuestionService {
         Question question = questionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("سوال یافت نشد"));
 
-        // بررسی مالکیت
         if (!question.getCreatedBy().getUsername().equals(username)) {
             throw new UnauthorizedException("شما مجاز به حذف این سوال نیستید");
         }
 
-        // بررسی: آیا سوال در آزمونی استفاده شده؟
         if (!question.getExamQuestions().isEmpty()) {
             throw new BadRequestException(
                     "این سوال در " + question.getExamQuestions().size() +
@@ -300,7 +294,6 @@ public class QuestionServiceImpl implements QuestionService {
         return questionRepository.countByCourseId(courseId);
     }
 
-    // Helper Methods
 
     private void validateInstructor(User instructor, Course course) {
         if (instructor.getRole() != UserRole.INSTRUCTOR) {

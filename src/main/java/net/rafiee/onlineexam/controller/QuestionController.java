@@ -110,7 +110,7 @@ public class QuestionController {
         return ResponseEntity.ok(questions);
     }
 
-    // ==================== ویرایش سوالات ====================
+
 
     @PutMapping("/{id}/multiple-choice")
     @PreAuthorize("hasRole('INSTRUCTOR')")
@@ -138,7 +138,7 @@ public class QuestionController {
         return ResponseEntity.ok(response);
     }
 
-    // ==================== حذف سوال ====================
+
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('INSTRUCTOR')")
@@ -152,7 +152,7 @@ public class QuestionController {
         return ResponseEntity.noContent().build();
     }
 
-    // ==================== آمار ====================
+
 
     @GetMapping("/course/{courseId}/count")
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
@@ -173,7 +173,7 @@ public class QuestionController {
         return ResponseEntity.ok(count);
     }
 
-    // ==================== مدیریت سوالات در آزمون ====================
+
 
     @PostMapping("/exam/{examId}/add-question")
     @PreAuthorize("hasRole('INSTRUCTOR')")

@@ -10,12 +10,12 @@ import java.util.List;
 
 public interface QuestionService {
     
-    // ایجاد سوالات
+
     QuestionResponseDTO createMultipleChoiceQuestion(MultipleChoiceQuestionDTO questionDTO, String username);
     
     QuestionResponseDTO createDescriptiveQuestion(DescriptiveQuestionDTO questionDTO, String username);
     
-    // دریافت سوالات
+
     QuestionResponseDTO getQuestionById(Long id);
     
     List<QuestionResponseDTO> getQuestions();
@@ -32,15 +32,14 @@ public interface QuestionService {
     
     List<QuestionResponseDTO> searchQuestionsInCourse(Long courseId, String keyword);
     
-    // ویرایش سوالات
+
     QuestionResponseDTO updateMultipleChoiceQuestion(Long id, MultipleChoiceQuestionDTO questionDTO, String username);
     
     QuestionResponseDTO updateDescriptiveQuestion(Long id, DescriptiveQuestionDTO questionDTO, String username);
-    
-    // حذف سوال
+
     void deleteQuestion(Long id, String username);
     
-    // آمار بانک سوالات
+
     Long countQuestionsByCourse(Long courseId);
     
     Long countQuestionsByCourseAndType(Long courseId, QuestionType type);

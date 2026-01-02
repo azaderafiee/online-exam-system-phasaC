@@ -42,8 +42,7 @@ public class Exam {
     @Column(nullable = false)
     private LocalDateTime examDateTime;
 
-    // این فیلدها برای cache کردن مقادیر هستند
-    // به صورت خودکار با updateExamTotals() به‌روز می‌شوند
+
     @Column(name = "total_questions")
     private Integer totalQuestions;
 
@@ -57,15 +56,13 @@ public class Exam {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    // رابطه با سوالات - استفاده از orderNumber به جای orderIndex
+
     @OneToMany(mappedBy = "exam", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("orderNumber ASC")
     @Builder.Default
     private List<ExamQuestion> examQuestions = new ArrayList<>();
 
-    /**
-     * متد کمکی برای اضافه کردن سوال
-     */
+
     public void addQuestion(Question question, Double score, Integer orderNumber) {
         ExamQuestion examQuestion = ExamQuestion.builder()
                 .exam(this)
@@ -76,18 +73,13 @@ public class Exam {
         examQuestions.add(examQuestion);
     }
 
-    /**
-     * متد کمکی برای حذف سوال
-     */
+
     public void removeQuestion(ExamQuestion examQuestion) {
         examQuestions.remove(examQuestion);
         examQuestion.setExam(null);
     }
 
-    /**
-     * محاسبه و به‌روزرسانی مجموع نمرات و تعداد سوالات
-     * این متد باید بعد از هر تغییر در سوالات فراخوانی شود
-     */
+
     public void updateTotals() {
         this.totalQuestions = examQuestions.size();
         this.totalScore = examQuestions.stream()

@@ -9,9 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Entity برای ذخیره اطلاعات شرکت دانشجو در آزمون
- */
+
 @Entity
 @Table(name = "student_exams", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"student_id", "exam_id"})
@@ -35,23 +33,22 @@ public class StudentExam {
     @JoinColumn(name = "exam_id", nullable = false)
     private Exam exam;
 
-    // زمان شروع آزمون توسط دانشجو
+
     @Column(nullable = false)
     private LocalDateTime startTime;
 
-    // زمان پایان آزمون توسط دانشجو
+
     private LocalDateTime endTime;
 
-    // آیا آزمون تمام شده است؟
+
     @Column(nullable = false)
     @Builder.Default
     private Boolean isCompleted = false;
 
-    // نمره کل دریافتی (محاسبه می‌شود)
+
     @Column
     private Double totalScore;
 
-    // نمره کل آزمون (سقف نمره)
     @Column
     private Double maxScore;
 
@@ -62,27 +59,21 @@ public class StudentExam {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    // پاسخ‌های دانشجو
     @OneToMany(mappedBy = "studentExam", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<StudentAnswer> answers = new ArrayList<>();
 
-    /**
-     * آیا آزمون هنوز در حال برگزاری است؟
-     */
     public boolean isInProgress() {
         if (isCompleted) {
             return false;
         }
         
-        // محاسبه زمان پایان بر اساس مدت زمان آزمون
+
         LocalDateTime expectedEndTime = startTime.plusMinutes(exam.getDurationMinutes());
         return LocalDateTime.now().isBefore(expectedEndTime);
     }
 
-    /**
-     * آیا زمان آزمون تمام شده است؟
-     */
+
     public boolean isTimeExpired() {
         if (startTime == null) {
             return false;
@@ -91,9 +82,7 @@ public class StudentExam {
         return LocalDateTime.now().isAfter(expectedEndTime);
     }
 
-    /**
-     * محاسبه زمان باقی‌مانده به ثانیه
-     */
+
     public long getRemainingSeconds() {
         if (isCompleted || startTime == null) {
             return 0;
@@ -104,17 +93,12 @@ public class StudentExam {
         return Math.max(0, secondsRemaining);
     }
 
-    /**
-     * اضافه کردن پاسخ
-     */
     public void addAnswer(StudentAnswer answer) {
         answers.add(answer);
         answer.setStudentExam(this);
     }
 
-    /**
-     * پایان دادن به آزمون
-     */
+
     public void completeExam() {
         this.isCompleted = true;
         this.endTime = LocalDateTime.now();
